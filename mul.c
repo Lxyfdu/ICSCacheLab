@@ -22,6 +22,54 @@ int is_mul(int M, int N, int A[N][M], int B[M][N], int C[N][N]);
 char mul_submit_desc[] = "Multiply submission";
 void mul_submit(int M, int N, int A[N][M], int B[M][N], int C[N][N])
 {
+    int c00, c01, c02, c03, c10, c11, c12, c13;
+    int c20, c21, c22, c23, c30, c31, c32, c33;
+
+    // 每次计算 4×4 个输出，并将部分和保存在局部变量中
+    for (int i = 0; i < N; i += 4)
+        for (int j = 0; j < N; j += 4)
+        {
+            c00 = c01 = c02 = c03 = c10 = c11 = c12 = c13 = c20 = c21 = c22 = c23 = c30 = c31 = c32 = c33 = 0;
+
+            // 遍历归约维度，让每组 A、B 数据参与多个乘积
+            for (int k = 0; k < M; k++)
+            {
+                c00 += A[i][k] * B[k][j];
+                c01 += A[i][k] * B[k][j + 1];
+                c02 += A[i][k] * B[k][j + 2];
+                c03 += A[i][k] * B[k][j + 3];
+                c10 += A[i + 1][k] * B[k][j];
+                c11 += A[i + 1][k] * B[k][j + 1];
+                c12 += A[i + 1][k] * B[k][j + 2];
+                c13 += A[i + 1][k] * B[k][j + 3];
+                c20 += A[i + 2][k] * B[k][j];
+                c21 += A[i + 2][k] * B[k][j + 1];
+                c22 += A[i + 2][k] * B[k][j + 2];
+                c23 += A[i + 2][k] * B[k][j + 3];
+                c30 += A[i + 3][k] * B[k][j];
+                c31 += A[i + 3][k] * B[k][j + 1];
+                c32 += A[i + 3][k] * B[k][j + 2];
+                c33 += A[i + 3][k] * B[k][j + 3];
+            }
+
+            // 完成归约后一次写回 4×4 输出块
+            C[i][j] = c00;
+            C[i][j + 1] = c01;
+            C[i][j + 2] = c02;
+            C[i][j + 3] = c03;
+            C[i + 1][j] = c10;
+            C[i + 1][j + 1] = c11;
+            C[i + 1][j + 2] = c12;
+            C[i + 1][j + 3] = c13;
+            C[i + 2][j] = c20;
+            C[i + 2][j + 1] = c21;
+            C[i + 2][j + 2] = c22;
+            C[i + 2][j + 3] = c23;
+            C[i + 3][j] = c30;
+            C[i + 3][j + 1] = c31;
+            C[i + 3][j + 2] = c32;
+            C[i + 3][j + 3] = c33;
+        }
 }
 
 /*
