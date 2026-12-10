@@ -58,8 +58,59 @@ static void usage(const char *prog)
  */
 static void access_cache(uint64_t addr)
 {
-    (void)addr;
-    (void)tick;
+    uint64_t block = 0, setid, tag;
+    line_t *set;
+    int i, empty = -1, old = 0;
+
+    // 分两步右移提取标记，避免 b + s 等于 64 时一次右移 64 位
+    // b 等于 64 时所有地址都属于同一块，块号保持为 0
+    if (b < 64)
+        block = addr >> b;
+    // 取块号的低 s 位作为组索引，s 等于 0 时组索引为 0
+    setid = block & (((uint64_t)1 << s) - 1);
+    tag = block >> s;
+    set = cache + (size_t)setid * E;
+
+    // 每次访存推进时间戳，值越大表示越近访问
+    tick++;
+    for (i = 0; i < E; i++)
+    {
+        // 有效行的标记相同即为命中，更新计数和最近访问时间后返回
+        if (set[i].valid && set[i].tag == tag)
+        {
+            hits++;
+            set[i].last_used = tick;
+            if (verbose)
+                printf(" hit");
+            return;
+        }
+        // 记下第一个空行，并记录时间戳最小的候选替换行
+        if (!set[i].valid && empty == -1)
+            empty = i;
+        if (set[i].last_used < set[old].last_used)
+            old = i;
+    }
+
+    // 每次未命中都计一次缺失，只有组满时才替换并增加替换计数
+    // 详细模式只追加带前导空格的状态，行末换行由 replay 输出
+    misses++;
+    if (empty != -1)
+    {
+        old = empty;
+        if (verbose)
+            printf(" miss");
+    }
+    else
+    {
+        evictions++;
+        if (verbose)
+            printf(" miss eviction");
+    }
+
+    // 将新块装入选中的行，设置有效位、标记和最近访问时间
+    set[old].valid = 1;
+    set[old].tag = tag;
+    set[old].last_used = tick;
 }
 
 /* replay - run every data access in the trace through the cache */
