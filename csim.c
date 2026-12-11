@@ -62,11 +62,11 @@ static void access_cache(uint64_t addr)
     line_t *set;
     int i, empty = -1, old = 0;
 
-    // 分两步右移提取标记，避免 b + s 等于 64 时一次右移 64 位
-    // b 等于 64 时所有地址都属于同一块，块号保持为 0
+    // 分两步右移提取标记，避免b+s等于64时一次右移64位
+    // b等于64时所有地址都属于同一块，块号保持为0
     if (b < 64)
         block = addr >> b;
-    // 取块号的低 s 位作为组索引，s 等于 0 时组索引为 0
+    // 取块号的低s位作为组索引，s等于0时组索引为0
     setid = block & (((uint64_t)1 << s) - 1);
     tag = block >> s;
     set = cache + (size_t)setid * E;
@@ -92,7 +92,7 @@ static void access_cache(uint64_t addr)
     }
 
     // 每次未命中都计一次缺失，只有组满时才替换并增加替换计数
-    // 详细模式只追加带前导空格的状态，行末换行由 replay 输出
+    // 详细模式只追加带前导空格的状态，行末换行由replay输出
     misses++;
     if (empty != -1)
     {
